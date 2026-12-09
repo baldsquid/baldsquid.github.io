@@ -4,6 +4,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Frame Generation End-to-End Latency Calculator</title>
   <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================== */
     :root {
       --bg-base: #0b0e14;
       --bg-card: #131822;
@@ -107,6 +110,7 @@
 
     .header-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
@@ -791,6 +795,23 @@
 
           <div class="control-group">
             <div class="control-label-row">
+              <label class="control-label" for="baseFpsRange">Native Base FPS</label>
+              <span class="control-value-pill" id="nativeIntervalLabel">16.67 ms/frame</span>
+            </div>
+            <div class="fps-input-row">
+              <input type="range" id="baseFpsRange" min="20" max="240" step="1" value="60" />
+              <input type="number" id="baseFpsInput" class="fps-number-input" min="20" max="240" value="60" aria-label="Native Base FPS Value" />
+            </div>
+            <div class="preset-row" id="fpsPresets">
+              <button type="button" class="preset-btn" data-fps="30">30 FPS</button>
+              <button type="button" class="preset-btn active" data-fps="60">60 FPS</button>
+              <button type="button" class="preset-btn" data-fps="90">90 FPS</button>
+              <button type="button" class="preset-btn" data-fps="120">120 FPS</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
               <label class="control-label" for="fgTech">Frame Gen Technology</label>
               <span class="control-value-pill" id="fgTechPill">In-Engine + Reflex</span>
             </div>
@@ -996,7 +1017,7 @@
           <article class="hero-card fg">
             <div>
               <div class="hero-top">
-                <span class="hero-label" id="heroFgTitle">2x Frame Gen</span>
+                <span class="hero-label" id="heroFgTitle">2x DLSS FG</span>
                 <span class="hero-pill" id="heroFgFpsPill">112 FPS</span>
               </div>
               <div class="hero-primary-metric" id="heroFgE2E">40.2–53.1<span class="unit">ms</span></div>
@@ -1061,7 +1082,7 @@
             <div class="bar-header">
               <div class="bar-title">
                 <span class="dot" style="background: var(--amber);"></span>
-                <span id="barFgLabel">2x Frame Gen (112 FPS displayed / 55.9 FPS real)</span>
+                <span id="barFgLabel">2x DLSS FG (112 FPS displayed / 55.9 FPS real)</span>
               </div>
               <div class="bar-total" style="color: var(--amber);" id="barFgTotal">46.7 ms</div>
             </div>
@@ -1078,7 +1099,7 @@
             <h2 class="card-title">End-to-End Latency Scaling (30 / 60 / 90 / 120 Base FPS)</h2>
             <div class="chart-legend-inline">
               <span><i class="dot" style="background: var(--cyan);"></i> Native</span>
-              <span><i class="dot" style="background: var(--amber);"></i> <span id="chartFgLegendText">2x Frame Gen</span></span>
+              <span><i class="dot" style="background: var(--amber);"></i> <span id="chartFgLegendText">2x DLSS FG</span></span>
               <span><i class="dot" style="background: var(--emerald);"></i> 60 FPS Ref / Crossover</span>
             </div>
           </div>
@@ -1087,7 +1108,32 @@
           </div>
         </section>
 
-      // Fixed GPU execution time (ms) for DLSS optical-flow & neural synthesis pass at 1440p.
+        <!-- 4. LIVE HARDWARE & PIPELINE DIAGNOSIS -->
+        <section class="card" aria-label="Live Hardware Diagnosis">
+          <div class="card-header">
+            <h2 class="card-title">Live Hardware &amp; Pipeline Diagnosis</h2>
+          </div>
+          <div class="diagnosis-list" id="diagnosisList"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span>Calibrated to NVIDIA PresentMon / LDAT end-to-end click-to-photon models.</span>
+      <span>Single-file static build — zero external dependencies.</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         CONSTANTS & DEFAULT HARDWARE PRESET
+         ======================================================================== */
+      // Fixed GPU execution time (ms) for optical-flow & neural synthesis pass at 1440p.
       // Scales naturally across base FPS (smaller % hit at 30 FPS, larger % hit at 120+ FPS).
       const FG_GPU_COST_MS = { 2: 1.15, 3: 1.55, 4: 1.95, 5: 2.35, 6: 2.75 };
 
@@ -1100,9 +1146,9 @@
 
       // Frame Generation technology metadata
       const FG_TECH_META = {
-        dlss:   { label: 'DLSS FG',    pill: 'In-Engine + Reflex', forcesReflex: true },
-        fsr3:   { label: 'FSR 3 FG',   pill: 'In-Engine (2x max)', forcesReflex: false },
-        driver: { label: 'Driver FG',  pill: 'Post-Process',       forcesReflex: false }
+        dlss:   { label: 'DLSS FG',   pill: 'In-Engine + Reflex', forcesReflex: true },
+        fsr3:   { label: 'FSR 3 FG',  pill: 'In-Engine (2x max)', forcesReflex: false },
+        driver: { label: 'Driver FG', pill: 'Post-Process',       forcesReflex: false }
       };
 
       // AI optical-flow synthesis & flip metering serial overhead [low, high] in ms at 1440p
@@ -1247,6 +1293,14 @@
         if (state.fgMode > maxMult) {
           state.fgMode = maxMult;
         }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
       }
 
       function buildShareUrl() {
@@ -1704,12 +1758,102 @@
         `).join('');
       }
 
-      function renderScalingChart(currentMetrics) {
+      function renderScalingChart() {
         const tiers = [30, 60, 90, 120];
         const points = tiers.map(fps => {
           const res = computeMetrics({ ...state, baseFps: fps });
           return {
             fps,
+            nat: res.native.e2eMid,
+            fg: res.fg.e2eMid,
+            fgDisp: Math.round(res.fg.dispFps)
+          };
+        });
+
+        const W = 760, H = 280;
+        const pad = { top: 26, right: 34, bottom: 48, left: 52 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxData = Math.max(...points.map(p => Math.max(p.nat, p.fg)));
+        const yMax = Math.ceil(maxData / 20) * 20 || 120;
+        const yTicks = 5;
+
+        const xForIdx = i => pad.left + (plotW / (points.length - 1)) * i;
+        const yForVal = v => pad.top + plotH - (v / yMax) * plotH;
+
+        let svg = '';
+
+        // Horizontal gridlines & Y-axis labels
+        for (let i = 0; i <= yTicks; i++) {
+          const val = (yMax / yTicks) * i;
+          const y = yForVal(val);
+          svg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#1e2738" stroke-width="1" />`;
+          svg += `<text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">${Math.round(val)}ms</text>`;
+        }
+
+        // 60 FPS Native reference / crossover line
+        const ref60 = points.find(p => p.fps === 60);
+        if (ref60) {
+          const refY = yForVal(ref60.nat);
+          svg += `<line x1="${pad.left}" y1="${refY.toFixed(1)}" x2="${W - pad.right}" y2="${refY.toFixed(1)}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.7" />`;
+          svg += `<text x="${W - pad.right - 4}" y="${(refY - 6).toFixed(1)}" text-anchor="end" fill="#10b981" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">60 FPS Native Ref (${fmt1(ref60.nat)} ms)</text>`;
+        }
+
+        // Shaded area between FG and Native curves
+        const areaTop = points.map((p, i) => `${xForIdx(i).toFixed(1)},${yForVal(p.fg).toFixed(1)}`).join(' L ');
+        const areaBot = [...points].reverse().map((p, revIdx) => {
+          const i = points.length - 1 - revIdx;
+          return `${xForIdx(i).toFixed(1)},${yForVal(p.nat).toFixed(1)}`;
+        }).join(' L ');
+        svg += `<path d="M ${areaTop} L ${areaBot} Z" fill="rgba(245, 158, 11, 0.08)" />`;
+
+        // Lines
+        const natPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xForIdx(i).toFixed(1)} ${yForVal(p.nat).toFixed(1)}`).join(' ');
+        const fgPath  = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xForIdx(i).toFixed(1)} ${yForVal(p.fg).toFixed(1)}`).join(' ');
+
+        svg += `<path d="${natPath}" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />`;
+        svg += `<path d="${fgPath}" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        // Data points & labels
+        points.forEach((p, i) => {
+          const x = xForIdx(i);
+          const yNat = yForVal(p.nat);
+          const yFg = yForVal(p.fg);
+          const isCurrent = p.fps === state.baseFps;
+
+          // Vertical guide
+          svg += `<line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + plotH}" stroke="${isCurrent ? 'rgba(34,211,238,0.22)' : '#1a2130'}" stroke-width="${isCurrent ? '1.5' : '1'}" />`;
+
+          // FG point & label
+          svg += `<circle cx="${x.toFixed(1)}" cy="${yFg.toFixed(1)}" r="${isCurrent ? 6 : 4.5}" fill="#f59e0b" stroke="#0b0e14" stroke-width="2" />`;
+          svg += `<text x="${x.toFixed(1)}" y="${(yFg - 10).toFixed(1)}" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="11" font-weight="700">${fmt1(p.fg)}ms</text>`;
+
+          // Native point & label
+          svg += `<circle cx="${x.toFixed(1)}" cy="${yNat.toFixed(1)}" r="${isCurrent ? 6 : 4.5}" fill="#22d3ee" stroke="#0b0e14" stroke-width="2" />`;
+          svg += `<text x="${x.toFixed(1)}" y="${(yNat + 18).toFixed(1)}" text-anchor="middle" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="11" font-weight="700">${fmt1(p.nat)}ms</text>`;
+
+          // X-axis tier label
+          svg += `<text x="${x.toFixed(1)}" y="${H - 22}" text-anchor="middle" fill="${isCurrent ? '#f1f5f9' : '#94a3b8'}" font-family="ui-monospace, monospace" font-size="11.5" font-weight="${isCurrent ? '700' : '600'}">${p.fps}${p.fps === 60 ? '*' : ''} FPS</text>`;
+          svg += `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">→ ${p.fgDisp} FG</text>`;
+        });
+
+        el.scalingChart.innerHTML = svg;
+      }
+
+      function renderDiagnosis(m) {
+        const items = [];
+
+        // 1. VRR / V-Sync Ceiling Warning
+        if (m.fg.capped) {
+          const capLabel = state.syncMode === 'vrr' ? `Reflex VRR cap (${m.fg.capTarget} FPS)` : `V-Sync ceiling (${m.fg.capTarget} Hz)`;
+          items.push({
+            type: 'danger',
+            badge: 'CAP HIT',
+            html: `<strong>${m.M}x ${m.techMeta.label} hit your ${capLabel}:</strong> To stay under ${m.fg.capTarget} FPS displayed, your GPU is forced to throttle real base rendering down to <strong>${m.fg.realFps.toFixed(1)} FPS</strong> (${m.fg.capTarget} ÷ ${m.M}), inflating both input cadence and the ${(m.holdFrac * 100).toFixed(1)}% interpolation hold. Drop the multiplier or use a higher refresh rate.`
+          });
+        }
+
         // 2. Mechanical Feel vs. Visual Smoothness Tradeoff (Mouse vs. Controller aware)
         const isController = state.inputMethod === 'controller';
         if (m.fg.realFps < 45) {
@@ -1738,7 +1882,7 @@
           });
         }
 
-        // 2b. Pacing Jitter & FG Implementation Diagnosis
+        // 3. Pacing Jitter & FG Implementation Diagnosis
         if (state.fgTech === 'driver') {
           items.push({
             type: 'warn',
@@ -1767,7 +1911,7 @@
           });
         }
 
-        // 3. Reflex & Bottleneck Interaction
+        // 4. Reflex & Bottleneck Interaction
         if (state.reflexMode === 'off') {
           const vsyncQueueNote = (state.syncMode === 'vsync' && m.native.capped)
             ? ` Furthermore, hitting the ${state.refreshRate} Hz V-Sync cap without Reflex saturates the swapchain (+2–3 refresh cycles).`
@@ -1794,52 +1938,7 @@
           });
         }
 
-        // 2. Mechanical Feel vs. Visual Smoothness Tradeoff
-        if (m.fg.realFps < 45) {
-          items.push({
-            type: 'danger',
-            badge: 'HIGH LAG',
-            html: `<strong>Heavy rubber-banding zone:</strong> With only <strong>${m.fg.realFps.toFixed(1)} real FPS</strong> feeding ${m.M}x FG, the ${(m.holdFrac * 100).toFixed(1)}% interpolation hold adds <strong>${fmt1(m.fg.interpMid)} ms</strong> on its own. Motion looks like ${Math.round(m.fg.dispFps)} FPS, but controls respond closer to <strong>~${m.delta.feelNativeFps} FPS native</strong>.`
-          });
-        } else if (m.delta.mid <= 11) {
-          items.push({
-            type: 'good',
-            badge: 'SWEET SPOT',
-            html: `<strong>Low-tax frame generation:</strong> Starting at ${state.baseFps} FPS keeps the ${m.M}x interpolation hold compact (<strong>${fmt1(m.fg.interpMid)} ms</strong>). You gain <strong>+${m.delta.visualGainFps} displayed FPS</strong> while maintaining roughly <strong>~${m.delta.feelNativeFps} FPS native</strong> responsiveness.`
-          });
-        } else {
-          items.push({
-            type: 'warn',
-            badge: 'TRADEOFF',
-            html: `<strong>Visual vs. mechanical split:</strong> Motion looks like <strong>${Math.round(m.fg.dispFps)} FPS</strong>, but the <strong>${fmtSigned1(m.delta.mid)} ms</strong> interpolation tax makes aim and camera movement respond closer to <strong>~${m.delta.feelNativeFps} FPS native</strong>. Great for single-player / scenic titles; avoid for competitive twitch shooters.`
-          });
-        }
-
-        // 3. Reflex & Bottleneck Interaction
-        if (state.reflexMode === 'off') {
-          const vsyncQueueNote = (state.syncMode === 'vsync' && m.native.capped)
-            ? ` Furthermore, hitting the ${state.refreshRate} Hz V-Sync cap without Reflex saturates the swapchain (+2–3 refresh cycles).`
-            : '';
-          items.push({
-            type: 'warn',
-            badge: 'REFLEX OFF',
-            html: `<strong>Unfair native baseline:</strong> With Reflex OFF while ${state.bottleneck.toUpperCase()}-bound, native rendering carries a render queue penalty.${vsyncQueueNote} Because DLSS Frame Generation forces Reflex ON internally, enabling ${m.M}x FG looks artificially closer to native than it would against <strong>Native + Reflex ON</strong>.`
-          });
-        } else if (state.reflexMode === 'boost' && state.bottleneck === 'gpu') {
-          items.push({
-            type: 'info',
-            badge: 'REFLEX + BOOST',
-            html: `<strong>GPU-bound (~0 ms Boost delta):</strong> Your GPU clocks are already maxed at 95–99% load, so "+ Boost" adds no extra latency savings over standard Reflex ON—though it remains a safe floor-raiser for CPU-limited dips. Fixed ${m.M}x AI pass overhead (~${m.effectiveFgCostMs.toFixed(2)} ms) reduces base FPS by <strong>${m.overheadPct.toFixed(1)}%</strong>.`
-          });
-        } else if (state.reflexMode === 'boost' && state.bottleneck === 'cpu') {
-          items.push({
-            type: 'good',
-            badge: 'REFLEX + BOOST',
-            html: `<strong>CPU-bound boost active:</strong> Locking GPU clocks high shaves ~1.5–3.5 ms off GPU execution time, and spare GPU headroom absorbs most of the ${m.M}x AI pass (only a <strong>${m.overheadPct.toFixed(1)}%</strong> real FPS dip). However, clock speed still cannot compress the <strong>${fmt1(m.fg.interpMid)} ms</strong> interpolation hold.`
-          });
-        }
-
-        // 4. Display / Sync / LFC Note
+        // 5. Display / Sync / LFC Note
         if (m.native.disp.lfcActive && !m.fg.disp.lfcActive) {
           items.push({
             type: 'info',
@@ -1854,12 +1953,29 @@
           });
         }
 
-        // 5. Optional Physical Actuation / Rapid Trigger Note
+        // 6. Optional Physical Actuation / Rapid Trigger Note
         if (state.showPhysicalNote) {
           const isHe = m.switchTech === 'Hall Effect';
           items.push({
             type: 'info',
             badge: 'PERIPHERALS',
+            html: isHe
+              ? `Your <strong>${m.kbHz} Hz Hall Effect keyboard</strong> (adjustable 0.1–0.4 mm actuation + Rapid Trigger) and high-polling mouse shave roughly <strong>2–10 ms</strong> off physical finger-to-actuation travel compared to standard 2.0 mm mechanical switches. Note that this physical head start applies equally to Native and ${m.M}x FG—it lowers your absolute reaction floor, but cannot compress the <strong>${fmt1(m.fg.interpMid)} ms</strong> GPU interpolation hold.`
+              : `Your <strong>${m.kbHz} Hz Mechanical keyboard</strong> and <strong>${state.mouseHz} Hz mouse</strong> keep electrical polling overhead under <strong>${fmt1(m.periph.high)} ms</strong>, though standard mechanical switches add ~2–6 ms of physical pre-travel compared to Hall Effect Rapid Trigger boards.`
+          });
+        }
+
+        el.diagnosisList.innerHTML = items.map(item => `
+          <div class="diag-item ${item.type}">
+            <span class="diag-badge">${item.badge}</span>
+            <div>${item.html}</div>
+          </div>
+        `).join('');
+      }
+
+      /* ========================================================================
+         CLIPBOARD (SHARE LINK & SUMMARY)
+         ======================================================================== */
       function copyTextToClipboard(text, successMsg, failMsg) {
         try {
           const ta = document.createElement('textarea');
