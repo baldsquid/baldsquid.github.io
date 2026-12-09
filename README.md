@@ -365,6 +365,11 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
+    .seg-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
     .checkbox-row {
       display: flex;
       align-items: flex-start;
@@ -848,11 +853,11 @@
 
           <div class="control-group">
             <div class="control-label-row">
-              <label class="control-label" for="reflexMode">NVIDIA Reflex</label>
+              <label class="control-label" for="reflexMode">Low-Latency Sync (Reflex / Anti-Lag 2)</label>
             </div>
             <select id="reflexMode">
-              <option value="off">Reflex OFF (Native Queue Uncapped)</option>
-              <option value="on">Reflex ON</option>
+              <option value="off">OFF (Native Queue Uncapped)</option>
+              <option value="on">ON (Reflex / Anti-Lag 2)</option>
               <option value="boost" selected>Reflex + Boost ON</option>
             </select>
           </div>
@@ -1321,7 +1326,7 @@
         params.set('input', state.inputMethod);
         params.set('mouse', String(state.mouseHz));
         params.set('kb', state.kbPreset);
-        const base = window.location.href.split('?')[0];
+        const base = window.location.href.split(/[?#]/)[0];
         return `${base}?${params.toString()}`;
       }
 
@@ -1530,15 +1535,16 @@
 
         if (cfg.fgTech === 'driver') {
           // Post-process FG runs outside the game engine: in-game Reflex only caps the REAL game FPS,
-          // so the multiplied output can overshoot the monitor unless manually capped.
+          // so under VRR the multiplied output can overshoot the monitor unless manually capped.
+          // Under fixed-refresh V-Sync ON, display output still cannot exceed refreshRate.
           if (cfg.syncMode === 'vrr' && fgReflexActive && rawRealFps > vrrCap) {
             fgRealFps = vrrCap;
             fgDispFps = vrrCap * M;
             fgCapped = true;
             fgCapTarget = vrrCap;
-          } else if (cfg.syncMode === 'vsync' && rawRealFps >= cfg.refreshRate) {
-            fgRealFps = cfg.refreshRate;
-            fgDispFps = cfg.refreshRate * M;
+          } else if (cfg.syncMode === 'vsync' && rawDispFps >= cfg.refreshRate) {
+            fgDispFps = cfg.refreshRate;
+            fgRealFps = Math.min(rawRealFps, cfg.refreshRate / M);
             fgCapped = true;
             fgCapTarget = cfg.refreshRate;
           }
@@ -1692,6 +1698,7 @@
         const m = computeMetrics(state);
         const maxMult = getMaxMultiplier(state);
         const isController = state.inputMethod === 'controller';
+        const isDlss = state.fgTech === 'dlss';
 
         // Update inline pill labels
         el.nativeIntervalLabel.textContent = `${(1000 / state.baseFps).toFixed(2)} ms/frame`;
@@ -1703,6 +1710,13 @@
         el.kbWaitLabel.textContent = isController ? 'N/A (Gamepad)' : `${m.periph.kbPollAvg.toFixed(3)} ms avg`;
         el.kbPreset.disabled = isController;
         el.kbPreset.style.opacity = isController ? '0.45' : '1';
+
+        // Disable GPU Generation pacing toggle when non-DLSS tech is selected
+        el.gpuGenGroup.style.opacity = isDlss ? '1' : '0.45';
+        el.gpuGenGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.disabled = !isDlss;
+          btn.title = isDlss ? '' : 'Hardware Flip Metering toggle applies only to DLSS Frame Gen';
+        });
 
         // Sync preset active states & multiplier hardware gating
         el.fpsPresets.querySelectorAll('.preset-btn').forEach(btn => {
@@ -1873,13 +1887,18 @@
           // Vertical guide
           svg += `<line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + plotH}" stroke="${isCurrent ? 'rgba(34,211,238,0.22)' : '#1a2130'}" stroke-width="${isCurrent ? '1.5' : '1'}" />`;
 
+          // Dynamically position labels so Native and FG never collide even when Reflex OFF inverts the curves
+          const fgIsHigherLatency = p.fg >= p.nat;
+          const fgLabelY = fgIsHigherLatency ? (yFg - 10) : (yFg + 18);
+          const natLabelY = fgIsHigherLatency ? (yNat + 18) : (yNat - 10);
+
           // FG point & label
           svg += `<circle cx="${x.toFixed(1)}" cy="${yFg.toFixed(1)}" r="${isCurrent ? 6 : 4.5}" fill="#f59e0b" stroke="#0b0e14" stroke-width="2" />`;
-          svg += `<text x="${x.toFixed(1)}" y="${(yFg - 10).toFixed(1)}" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="11" font-weight="700">${fmt1(p.fg)}ms</text>`;
+          svg += `<text x="${x.toFixed(1)}" y="${fgLabelY.toFixed(1)}" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="11" font-weight="700">${fmt1(p.fg)}ms</text>`;
 
           // Native point & label
           svg += `<circle cx="${x.toFixed(1)}" cy="${yNat.toFixed(1)}" r="${isCurrent ? 6 : 4.5}" fill="#22d3ee" stroke="#0b0e14" stroke-width="2" />`;
-          svg += `<text x="${x.toFixed(1)}" y="${(yNat + 18).toFixed(1)}" text-anchor="middle" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="11" font-weight="700">${fmt1(p.nat)}ms</text>`;
+          svg += `<text x="${x.toFixed(1)}" y="${natLabelY.toFixed(1)}" text-anchor="middle" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="11" font-weight="700">${fmt1(p.nat)}ms</text>`;
 
           // X-axis tier label
           svg += `<text x="${x.toFixed(1)}" y="${H - 22}" text-anchor="middle" fill="${isCurrent ? '#f1f5f9' : '#94a3b8'}" font-family="ui-monospace, monospace" font-size="11.5" font-weight="${isCurrent ? '700' : '600'}">${p.fps}${p.fps === 60 ? '*' : ''} FPS</text>`;
@@ -1894,7 +1913,7 @@
         const isController = state.inputMethod === 'controller';
 
         // 1. VRR / V-Sync Ceiling Warning & VRR Disengagement
-        if (m.fg.capped && state.fgTech !== 'driver') {
+        if (m.fg.capped && (state.fgTech !== 'driver' || state.syncMode === 'vsync')) {
           const capLabel = state.syncMode === 'vrr' ? `Reflex VRR cap (${m.fg.capTarget} FPS)` : `V-Sync ceiling (${m.fg.capTarget} Hz)`;
           items.push({
             type: 'danger',
@@ -2074,9 +2093,11 @@
 
       function copySummary() {
         const m = computeMetrics(state);
-        const reflexLabel = { off: 'Reflex OFF', on: 'Reflex ON', boost: 'Reflex + Boost ON' }[state.reflexMode];
+        const reflexLabel = { off: 'Low-Latency Sync OFF', on: 'Reflex / Anti-Lag 2 ON', boost: 'Reflex + Boost ON' }[state.reflexMode];
         const syncLabel = { vrr: 'VRR/FreeSync/G-Sync ON', off: 'V-Sync OFF', vsync: 'V-Sync ON' }[state.syncMode];
-        const gpuLabel = state.gpuGen === 'rtx50' ? 'RTX 50-Series' : 'RTX 40-Series';
+        const gpuLabel = state.fgTech === 'dlss'
+          ? (state.gpuGen === 'rtx50' ? 'RTX 50-Series' : 'RTX 40-Series')
+          : 'Software Pacing';
         const inputLine = state.inputMethod === 'controller'
           ? `Input: Controller (${state.mouseHz} Hz Polling)`
           : `Input: Mouse & Keyboard (${state.mouseHz} Hz Mouse | ${m.kbHz} Hz ${m.switchTech} Keyboard)`;
@@ -2174,7 +2195,7 @@
 
         el.gpuGenGroup.addEventListener('click', e => {
           const btn = e.target.closest('.seg-btn');
-          if (!btn) return;
+          if (!btn || btn.disabled) return;
           state.gpuGen = btn.dataset.gpugen;
           enforceConstraints();
           syncControlsFromState();
