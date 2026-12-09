@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -955,11 +956,12 @@
 
           <div class="control-group">
             <div class="control-label-row">
-              <label class="control-label" for="mouseHz">Mouse Polling Rate</label>
+              <label class="control-label" for="mouseHz">Mouse / Controller Polling Rate</label>
               <span class="control-value-pill" id="mouseWaitLabel">0.125 ms avg</span>
             </div>
             <select id="mouseHz">
               <option value="125">125 Hz (8.00 ms)</option>
+              <option value="250">250 Hz (4.00 ms)</option>
               <option value="500">500 Hz (2.00 ms)</option>
               <option value="1000">1000 Hz (1.00 ms)</option>
               <option value="2000">2000 Hz (0.50 ms)</option>
@@ -1376,7 +1378,7 @@
           if (input === 'mouse' || input === 'controller') state.inputMethod = input;
 
           const mouse = Number(params.get('mouse'));
-          if ([125, 500, 1000, 2000, 4000, 8000].includes(mouse)) state.mouseHz = mouse;
+          if ([125, 250, 500, 1000, 2000, 4000, 8000].includes(mouse)) state.mouseHz = mouse;
 
           const kb = params.get('kb');
           if (['1000-mech', '1000-he', '4000-he', '8000-he'].includes(kb)) state.kbPreset = kb;
@@ -2007,12 +2009,13 @@
         const syncLabel = { vrr: 'VRR/FreeSync/G-Sync ON', off: 'V-Sync OFF', vsync: 'V-Sync ON' }[state.syncMode];
         const gpuLabel = state.gpuGen === 'rtx50' ? 'RTX 50-Series' : 'RTX 40-Series';
         const inputLabel = state.inputMethod === 'controller' ? 'Controller' : 'Mouse & Keyboard';
+        const pollingDeviceLabel = state.inputMethod === 'controller' ? 'Controller' : 'Mouse';
         const summary = [
           `Frame Generation End-to-End Latency Summary`,
           `-------------------------------------------`,
           `Config: ${state.baseFps} FPS Base | ${m.M}x ${m.techMeta.label} (${gpuLabel}) | ${reflexLabel} | ${state.bottleneck.toUpperCase()}-Bound`,
           `Display: ${state.resolution.toUpperCase()} @ ${state.refreshRate} Hz ${m.panelLabel} (${syncLabel}, ${state.scanout === 'center' ? 'Center Crosshair' : 'Bottom Edge'})`,
-          `Input: ${inputLabel} (${state.mouseHz} Hz Mouse | ${m.kbHz} Hz ${m.switchTech} Keyboard)`,
+          `Input: ${inputLabel} (${state.mouseHz} Hz ${pollingDeviceLabel} | ${m.kbHz} Hz ${m.switchTech} Keyboard)`,
           ``,
           `Native (${Math.round(m.native.fps)} FPS): ${fmt1(m.native.e2eLow)}–${fmt1(m.native.e2eHigh)} ms E2E (Mid: ${fmt1(m.native.e2eMid)} ms | PCL: ${fmt1(m.native.pclLow)}–${fmt1(m.native.pclHigh)} ms)`,
           `${m.M}x ${m.techMeta.label} (${Math.round(m.fg.dispFps)} FPS disp / ${m.fg.realFps.toFixed(1)} FPS real): ${fmt1(m.fg.e2eLow)}–${fmt1(m.fg.e2eHigh)} ms E2E (Mid: ${fmt1(m.fg.e2eMid)} ms | PCL: ${fmt1(m.fg.pclLow)}–${fmt1(m.fg.pclHigh)} ms)`,
