@@ -443,15 +443,102 @@
       white-space: nowrap;
     }
 
-    .stacked-track {
-      width: 100%;
-      height: 30px;
+    .hero-primary-metric {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-top: 6px;
+      line-height: 1.15;
+    }
+
+    .hero-primary-metric .unit {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .hero-midpoint {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .hero-substats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .substat-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
     .substat-val {
       font-family: var(--font-mono);
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       5-STAGE STACKED PIPELINE BARS
+       ========================================================================== */
+    .bar-row {
+      margin-bottom: 16px;
+    }
+
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .bar-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .bar-total {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stacked-track {
+      width: 100%;
+      height: 30px;
+      display: flex;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
     }
 
     .bar-seg {
