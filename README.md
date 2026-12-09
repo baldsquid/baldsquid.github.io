@@ -1,13 +1,9 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Frame Generation End-to-End Latency Calculator</title>
   <style>
-    /* ==========================================================================
-       DESIGN TOKENS & RESET
-       ========================================================================== */
     :root {
       --bg-base: #0b0e14;
       --bg-card: #131822;
@@ -63,9 +59,9 @@
        LAYOUT SHELL
        ========================================================================== */
     .app-container {
-      max-width: 1400px;
+      max-width: 780px;
       margin: 0 auto;
-      padding: 20px 24px 48px;
+      padding: 20px 20px 48px;
     }
 
     header.app-header {
@@ -149,15 +145,9 @@
 
     .workspace-grid {
       display: grid;
-      grid-template-columns: 340px minmax(0, 1fr);
-      gap: 24px;
+      grid-template-columns: 1fr;
+      gap: 20px;
       align-items: start;
-    }
-
-    @media (max-width: 1024px) {
-      .workspace-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     @media (max-width: 600px) {
@@ -387,8 +377,8 @@
     /* Hero Metric Cards */
     .hero-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      grid-template-columns: 1fr;
+      gap: 14px;
     }
 
     @media (max-width: 768px) {
@@ -450,103 +440,18 @@
       background: rgba(255, 255, 255, 0.05);
       color: var(--accent);
       border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .hero-primary-metric {
-      font-family: var(--font-mono);
-      font-size: 1.85rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      line-height: 1.15;
-    }
-
-    .hero-primary-metric .unit {
-      font-size: 1rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-left: 2px;
-    }
-
-    .hero-midpoint {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .hero-substats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .substat-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .substat-val {
-      font-family: var(--font-mono);
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    /* ==========================================================================
-       5-STAGE STACKED BAR BREAKDOWN
-       ========================================================================== */
-    .bar-row {
-      margin-bottom: 18px;
-    }
-
-    .bar-row:last-of-type {
-      margin-bottom: 14px;
-    }
-
-    .bar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
-
-    .bar-title {
-      font-size: 0.86rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .bar-total {
-      font-family: var(--font-mono);
-      font-size: 0.88rem;
-      font-weight: 700;
       white-space: nowrap;
     }
 
     .stacked-track {
       width: 100%;
       height: 30px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      display: flex;
-      overflow: hidden;
-      position: relative;
+    .substat-val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
     }
 
     .bar-seg {
@@ -576,15 +481,15 @@
 
     .stage-legend-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 520px) {
       .stage-legend-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr;
       }
     }
 
