@@ -716,6 +716,13 @@
     .diag-item.danger .diag-badge { background: var(--rose-dim); color: var(--rose); }
     .diag-item.good .diag-badge { background: var(--emerald-dim); color: var(--emerald); }
 
+    @media (max-width: 520px) {
+      .diag-item {
+        flex-direction: column;
+        gap: 6px;
+      }
+    }
+
     /* Toast notification */
     .toast {
       position: fixed;
