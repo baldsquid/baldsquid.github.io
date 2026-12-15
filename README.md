@@ -506,6 +506,33 @@
       white-space: nowrap;
     }
 
+    .substat-val-flex {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .clamp-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--rose-dim);
+      color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      line-height: 1.4;
+    }
+
+    .clamp-badge.hidden {
+      display: none;
+    }
+
     /* ==========================================================================
        5-STAGE STACKED PIPELINE BARS
        ========================================================================== */
@@ -739,6 +766,126 @@
     .toast.show {
       opacity: 1;
       transform: translateY(0);
+    }
+
+    /* Collapsible Calibration & Validation Drawer */
+    details.calibration-drawer {
+      margin-top: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    details.calibration-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    details.calibration-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.calibration-drawer summary:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .drawer-chevron {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--cyan);
+      transition: transform 0.2s ease;
+    }
+
+    details.calibration-drawer[open] .drawer-chevron {
+      transform: rotate(180deg);
+    }
+
+    .drawer-body {
+      padding: 0 20px 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .drawer-intro {
+      margin: 14px 0 12px;
+      line-height: 1.55;
+    }
+
+    .drawer-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+    }
+
+    table.cal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+      text-align: left;
+      min-width: 560px;
+    }
+
+    table.cal-table th,
+    table.cal-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.cal-table th {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    table.cal-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.cal-table td.mono-cell {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    table.cal-table tr.section-row td {
+      background: rgba(34, 211, 238, 0.06);
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .drawer-notes {
+      margin-top: 12px;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-notes strong {
+      color: var(--text-primary);
     }
 
     footer.app-footer {
@@ -1024,19 +1171,30 @@
             <div>
               <div class="hero-top">
                 <span class="hero-label" id="heroFgTitle">2x DLSS FG</span>
-                <span class="hero-pill" id="heroFgFpsPill">112 FPS</span>
+                <span class="hero-pill" id="heroFgFpsPill">108 FPS</span>
               </div>
-              <div class="hero-primary-metric" id="heroFgE2E">40.2–53.1<span class="unit">ms</span></div>
-              <div class="hero-midpoint" id="heroFgMid">Midpoint: 46.7 ms click-to-photon</div>
+              <div class="hero-primary-metric" id="heroFgE2E">44.6–58.5<span class="unit">ms</span></div>
+              <div class="hero-midpoint" id="heroFgMid">Midpoint: 51.6 ms click-to-photon (held real frame f1)</div>
             </div>
             <div class="hero-substats">
               <div>
-                <div class="substat-label">PC Latency (PCL)</div>
-                <div class="substat-val" id="heroFgPcl">37.0–49.0 ms</div>
+                <div class="substat-label" id="heroFgPclLabel">PC Latency (PCL · f1)</div>
+                <div class="substat-val" id="heroFgPcl">41.5–54.4 ms</div>
               </div>
               <div>
                 <div class="substat-label">Real Rendered FPS</div>
-                <div class="substat-val" id="heroFgRealFps">55.9 FPS</div>
+                <div class="substat-val substat-val-flex">
+                  <span id="heroFgRealFps">53.8 FPS</span>
+                  <span class="clamp-badge hidden" id="heroFgClampBadge">VRR CLAMPED</span>
+                </div>
+              </div>
+              <div>
+                <div class="substat-label" title="Average MsPCLatency across all M frames in a burst (midpoint of f0–fN)">PresentMon Avg PCL</div>
+                <div class="substat-val" id="heroFgBurstAvg">~43.3 ms</div>
+              </div>
+              <div>
+                <div class="substat-label" id="heroFgBurstSpanLabel">Burst Span (f0–f1)</div>
+                <div class="substat-val" id="heroFgBurstSpan">9.3 ms</div>
               </div>
             </div>
           </article>
@@ -1124,6 +1282,116 @@
       </div>
     </main>
 
+    <!-- COLLAPSIBLE CALIBRATION & VALIDATION REFERENCE -->
+    <details class="calibration-drawer">
+      <summary>
+        <span>Model Calibration &amp; PresentMon 2.x Validation (RTX 5090 / 9800X3D Reference)</span>
+        <span class="drawer-chevron" aria-hidden="true">▼</span>
+      </summary>
+      <div class="drawer-body">
+        <p class="drawer-intro">
+          The calculator uses a generalized physics pipeline (no game-specific hardcoding) audited against PresentMon 2.x steady-state captures
+          (RTX 5090 / 9800X3D / Driver 616.41 / 240 Hz G-Sync OLED, NVCP V-Sync ON, In-Game V-Sync OFF).
+          <strong>Scope note:</strong> PresentMon <span class="mono">MsPCLatency</span> measures PC latency only (simulation to display flip) and excludes mouse polling, pre-tick cadence wait, and display scanout/response, which this calculator adds separately.
+        </p>
+        <div class="drawer-table-wrap">
+          <table class="cal-table">
+            <thead>
+              <tr>
+                <th>Benchmark Anchor</th>
+                <th>Mode / Cap</th>
+                <th>Base → Disp FPS</th>
+                <th>PCL Avg (P99)</th>
+                <th>Burst f0–fN</th>
+                <th>GPU Util</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="section-row"><td colspan="6">Cyberpunk 2077 — 4K RT: Overdrive (3–60s Steady-State, Reflex ON)</td></tr>
+              <tr>
+                <td>DLSS Perf (R02)</td>
+                <td>1x Uncapped</td>
+                <td class="mono-cell">81.5 FPS</td>
+                <td class="mono-cell">32.93 ms (39.80)</td>
+                <td class="mono-cell">—</td>
+                <td class="mono-cell">95.6%</td>
+              </tr>
+              <tr>
+                <td>DLSS Perf (R05 vs R04)</td>
+                <td>1x RTSS Reflex 72 vs In-Game 72</td>
+                <td class="mono-cell">71.3 vs 71.8 FPS</td>
+                <td class="mono-cell">32.55 vs 38.08 ms</td>
+                <td class="mono-cell">-5.53 ms win</td>
+                <td class="mono-cell">84.2% / 87.7%</td>
+              </tr>
+              <tr>
+                <td>DLSS Perf (R07)</td>
+                <td>2x Uncapped (-16.8% base)</td>
+                <td class="mono-cell">67.8 → 135.3 FPS</td>
+                <td class="mono-cell">39.39 ms (52.87)</td>
+                <td class="mono-cell">35.73–43.05 (0.50T)</td>
+                <td class="mono-cell">95.5%</td>
+              </tr>
+              <tr>
+                <td>DLSS Perf (R08)</td>
+                <td>3x Uncapped (-22.0% base)</td>
+                <td class="mono-cell">63.6 → 190.3 FPS</td>
+                <td class="mono-cell">42.40 ms (55.03)</td>
+                <td class="mono-cell">37.27–47.69 (0.66T)</td>
+                <td class="mono-cell">95.7%</td>
+              </tr>
+              <tr>
+                <td>DLSS Perf (R09)</td>
+                <td>4x 240 Hz Reflex Cap</td>
+                <td class="mono-cell">56.1 → 222.7 FPS</td>
+                <td class="mono-cell">41.49 ms (53.25)</td>
+                <td class="mono-cell">34.84–48.24 (0.75T)</td>
+                <td class="mono-cell">84.5%</td>
+              </tr>
+              <tr>
+                <td>DLSS Bal (R10 → R11)</td>
+                <td>1x → 2x (-10.0% base)</td>
+                <td class="mono-cell">66.9 → 60.2 / 120.5</td>
+                <td class="mono-cell">36.26 → 43.76 ms</td>
+                <td class="mono-cell">39.59–47.93 (0.50T)</td>
+                <td class="mono-cell">96.8% → 95.9%</td>
+              </tr>
+              <tr>
+                <td>DLSS Qual (R12 → R13)</td>
+                <td>1x → 2x (-16.2% base)</td>
+                <td class="mono-cell">58.6 → 49.1 / 98.1</td>
+                <td class="mono-cell">39.43 → 49.52 ms</td>
+                <td class="mono-cell">44.39–54.65 (0.50T)</td>
+                <td class="mono-cell">96.9% → 96.5%</td>
+              </tr>
+              <tr class="section-row"><td colspan="6">Lighter Competitive Shooters — Native 1x Anchors</td></tr>
+              <tr>
+                <td>ARC Raiders</td>
+                <td>1x Native</td>
+                <td class="mono-cell">176.9 FPS</td>
+                <td class="mono-cell">14.67 ms (18.22)</td>
+                <td class="mono-cell">—</td>
+                <td class="mono-cell">97.0%</td>
+              </tr>
+              <tr>
+                <td>Battlefield 6</td>
+                <td>1x Native</td>
+                <td class="mono-cell">184.7 FPS</td>
+                <td class="mono-cell">16.07 ms (17.78)</td>
+                <td class="mono-cell">—</td>
+                <td class="mono-cell">95.9%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="drawer-notes">
+          <li><strong>Hybrid Base-FPS Overhead:</strong> GPU-bound FG overhead combines a resolution-scaled fixed AI pass with memory-bandwidth/tensor contention (~10–17% at 2x and ~22% at 3x at 4K).</li>
+          <li><strong>Burst Avg vs. Held Real Frame (fN):</strong> RTX 50-Series Hardware Flip Metering spaces bursts at exact <span class="mono">(M - 1) / M × T</span>. PresentMon <span class="mono">pcl_avg</span> sits at the burst midpoint, while the calculator's headline number models the held real frame (<span class="mono">fN</span>) that governs true input-to-response latency.</li>
+          <li><strong>Cap Relief &amp; Frame Limiters:</strong> Hitting the 240 Hz Reflex VRR ceiling (~224 FPS) clamps base FPS (<span class="mono">Cap ÷ M</span>), widening burst span while pulling GPU utilization from 95.7% → 84.5% (~2–3 ms queue relief). When capping manually, RTSS in <strong>NVIDIA Reflex mode</strong> beat an in-game limiter by <strong>5.53 ms</strong> (32.55 vs. 38.08 ms; display std dev 1.95 vs. 1.27 ms).</li>
+        </ul>
+      </div>
+    </details>
+
     <footer class="app-footer">
       <span>Calibrated to NVIDIA PresentMon / LDAT end-to-end click-to-photon models.</span>
       <span>Single-file static build — zero external dependencies.</span>
@@ -1139,15 +1407,37 @@
       /* ========================================================================
          CONSTANTS & DEFAULT HARDWARE PRESET
          ======================================================================== */
-      // Fixed GPU execution time (ms) for optical-flow & neural synthesis pass at 1440p.
-      // Scales naturally across base FPS (smaller % hit at 30 FPS, larger % hit at 120+ FPS).
-      const FG_GPU_COST_MS = { 2: 1.15, 3: 1.55, 4: 1.95, 5: 2.35, 6: 2.75 };
+      // Hybrid GPU-bound FG overhead at 1440p: fixed AI execution (ms) + contention fraction of base frame time.
+      // Calibrated to real PresentMon 2.x captures (~14% mean drop at 2x 4K, ~21-22% at 3x 4K) while scaling smoothly across 1080p–4K.
+      const FG_GPU_FIXED_MS   = { 2: 0.85, 3: 1.20, 4: 1.50, 5: 1.80, 6: 2.10 };
+      const FG_GPU_CONTENTION = { 2: 0.065, 3: 0.105, 4: 0.135, 5: 0.165, 6: 0.195 };
+
+      // Generalized OS, driver, and engine presentation floor [low, high] in ms
+      const OS_FLOOR_LOW = 2.5;
+      const OS_FLOOR_HIGH = 4.5;
 
       // Output resolution scaling factor for optical-flow / neural synthesis pixel load
       const RES_SCALE = {
         '1080p': 0.65,
         '1440p': 1.0,
         '4k': 1.55
+      };
+
+      // Frame Generation technology metadata
+      const FG_TECH_META = {
+        dlss:   { label: 'DLSS FG',   pill: 'In-Engine + Reflex', forcesReflex: true },
+        fsr3:   { label: 'FSR 3 FG',  pill: 'In-Engine (2x max)', forcesReflex: false },
+        driver: { label: 'Driver FG', pill: 'Post-Process',       forcesReflex: false }
+      };
+
+      // Serial optical-flow presentation & flip metering overhead [low, high] in ms at 1440p
+      // Scoped strictly to serial presentation/metering latency so it does not double-count base GPU overhead
+      const AI_SYNTH_COST = {
+        2: [0.40, 0.80],
+        3: [0.55, 1.00],
+        4: [0.70, 1.20],
+        5: [0.85, 1.40],
+        6: [1.00, 1.60]
       };
 
       // Frame Generation technology metadata
@@ -1239,8 +1529,13 @@
         heroFgFpsPill: document.getElementById('heroFgFpsPill'),
         heroFgE2E: document.getElementById('heroFgE2E'),
         heroFgMid: document.getElementById('heroFgMid'),
+        heroFgPclLabel: document.getElementById('heroFgPclLabel'),
         heroFgPcl: document.getElementById('heroFgPcl'),
         heroFgRealFps: document.getElementById('heroFgRealFps'),
+        heroFgClampBadge: document.getElementById('heroFgClampBadge'),
+        heroFgBurstAvg: document.getElementById('heroFgBurstAvg'),
+        heroFgBurstSpanLabel: document.getElementById('heroFgBurstSpanLabel'),
+        heroFgBurstSpan: document.getElementById('heroFgBurstSpan'),
 
         heroPenaltyCard: document.getElementById('heroPenaltyCard'),
         heroPenaltyPct: document.getElementById('heroPenaltyPct'),
@@ -1403,7 +1698,7 @@
         const resScale = RES_SCALE[cfg.resolution] || 1.0;
         const techMeta = FG_TECH_META[cfg.fgTech] || FG_TECH_META.dlss;
         const isController = cfg.inputMethod === 'controller';
-        const [baseAiLow, baseAiHigh] = AI_SYNTH_COST[M] || [0.7, 1.1];
+        const [baseAiLow, baseAiHigh] = AI_SYNTH_COST[M] || [0.40, 0.80];
         const aiLow = baseAiLow * (0.85 + 0.15 * resScale);
         const aiHigh = baseAiHigh * (0.85 + 0.15 * resScale);
         const panel = PANEL_GTG[cfg.panelType] || PANEL_GTG.oled;
@@ -1481,11 +1776,11 @@
 
         // GPU draw time obeys uncapped render speed even when a cap sleeps the CPU between frames
         const natRenderFt = Math.min(nativeFt, uncappedNatFt);
-        let natRenderLow = 1.0 * natRenderFt;
-        let natRenderHigh = 1.48 * natRenderFt;
+        let natRenderLow = 1.05 * natRenderFt + OS_FLOOR_LOW;
+        let natRenderHigh = 1.65 * natRenderFt + OS_FLOOR_HIGH;
 
         // Baseline Native+Reflex ON reference (used to prevent false "Sweet Spot" verdicts when Reflex is OFF)
-        const natReflexRefPclMid = natCadence + 1.24 * natRenderFt;
+        const natReflexRefPclMid = natCadence + 1.35 * natRenderFt + (OS_FLOOR_LOW + OS_FLOOR_HIGH) / 2;
 
         if (cfg.reflexMode === 'off') {
           if (cfg.bottleneck === 'gpu') {
@@ -1500,8 +1795,20 @@
           // + Boost locks GPU clocks high during CPU-bound dips (scales smoothly at high FPS)
           const boostLow = Math.min(1.8, 0.14 * natRenderFt);
           const boostHigh = Math.min(3.2, 0.24 * natRenderFt);
-          natRenderLow = Math.max(0.55 * natRenderFt, natRenderLow - boostLow);
-          natRenderHigh = Math.max(0.85 * natRenderFt, natRenderHigh - boostHigh);
+          natRenderLow = Math.max(0.65 * natRenderFt + 2.0, natRenderLow - boostLow);
+          natRenderHigh = Math.max(0.95 * natRenderFt + 3.0, natRenderHigh - boostHigh);
+        }
+
+        // Reflex-throttled cap below uncapped GPU-bound speed unloads GPU saturation (~2–3 ms queue relief)
+        let natQueueReliefMid = 0;
+        if (nativeCappedBySync && cfg.reflexMode !== 'off' && cfg.bottleneck === 'gpu' && nativeFps < cfg.baseFps) {
+          const natLoadDrop = Math.min(1, (1 - nativeFps / cfg.baseFps) / 0.10);
+          const relLow = 1.8 * natLoadDrop;
+          const relHigh = 3.0 * natLoadDrop;
+          const prevMid = (natRenderLow + natRenderHigh) / 2;
+          natRenderLow = Math.max(0.65 * natRenderFt + 2.0, natRenderLow - relLow);
+          natRenderHigh = Math.max(0.95 * natRenderFt + 3.0, natRenderHigh - relHigh);
+          natQueueReliefMid = prevMid - (natRenderLow + natRenderHigh) / 2;
         }
 
         const natPclLow = natCadence + natRenderLow;
@@ -1522,7 +1829,9 @@
         const fgReflexActive = techMeta.forcesReflex || cfg.reflexMode !== 'off';
         const baseFt = 1000 / cfg.baseFps;
         const techGpuMult = cfg.fgTech === 'driver' ? 1.15 : 1.0;
-        const rawGpuCostMs = (FG_GPU_COST_MS[M] || 1.15) * resScale * techGpuMult;
+        const fixedMs = (FG_GPU_FIXED_MS[M] || 0.85) * resScale;
+        const contentionMs = (FG_GPU_CONTENTION[M] || 0.065) * baseFt;
+        const rawGpuCostMs = (fixedMs + contentionMs) * techGpuMult;
         const effectiveFgCostMs = cfg.bottleneck === 'cpu' ? rawGpuCostMs * 0.3 : rawGpuCostMs;
         const rawRealFt = baseFt + effectiveFgCostMs;
         const rawRealFps = 1000 / rawRealFt;
@@ -1569,8 +1878,8 @@
 
         // GPU draw time stays tied to uncapped render time (rawRealFt) even when capped by VRR/V-Sync
         const fgRenderFt = Math.min(fgRealFt, rawRealFt);
-        let fgRenderLow = 1.0 * fgRenderFt;
-        let fgRenderHigh = 1.48 * fgRenderFt;
+        let fgRenderLow = 1.05 * fgRenderFt + OS_FLOOR_LOW;
+        let fgRenderHigh = 1.65 * fgRenderFt + OS_FLOOR_HIGH;
 
         if (!fgReflexActive) {
           // FSR 3 / Driver FG without Reflex or Anti-Lag retains the CPU-to-GPU render queue
@@ -1584,24 +1893,40 @@
         } else if (cfg.reflexMode === 'boost' && cfg.bottleneck === 'cpu') {
           const fgBoostLow = Math.min(2.0, 0.15 * fgRenderFt);
           const fgBoostHigh = Math.min(3.5, 0.25 * fgRenderFt);
-          fgRenderLow = Math.max(0.55 * fgRenderFt, fgRenderLow - fgBoostLow);
-          fgRenderHigh = Math.max(0.85 * fgRenderFt, fgRenderHigh - fgBoostHigh);
+          fgRenderLow = Math.max(0.65 * fgRenderFt + 2.0, fgRenderLow - fgBoostLow);
+          fgRenderHigh = Math.max(0.95 * fgRenderFt + 3.0, fgRenderHigh - fgBoostHigh);
         }
 
-        // Interpolation hold buffer: (M - 1) / M of paced real frame interval + pacing variance + AI synthesis
-        // RTX 50-Series Hardware Flip Metering tightens upper pacing variance vs. RTX 40-Series CPU pacing
+        // Hitting a Reflex VRR/V-Sync cap while GPU-bound drops GPU load below ~90%, flushing ~2–3 ms of queue
+        let fgQueueReliefMid = 0;
+        if (fgCapped && fgReflexActive && cfg.bottleneck === 'gpu' && fgRealFps < rawRealFps) {
+          const fgLoadDrop = Math.min(1, (1 - fgRealFps / rawRealFps) / 0.10);
+          const relLow = 1.8 * fgLoadDrop;
+          const relHigh = 3.0 * fgLoadDrop;
+          const prevMid = (fgRenderLow + fgRenderHigh) / 2;
+          fgRenderLow = Math.max(0.65 * fgRenderFt + 2.0, fgRenderLow - relLow);
+          fgRenderHigh = Math.max(0.95 * fgRenderFt + 3.0, fgRenderHigh - relHigh);
+          fgQueueReliefMid = prevMid - (fgRenderLow + fgRenderHigh) / 2;
+        }
+
+        // Interpolation hold buffer: (M - 1) / M of paced real frame interval + pacing variance + serial AI/metering cost
+        // RTX 50-Series Hardware Flip Metering holds (M - 1) / M tightly (0.04 jitter) vs. CPU-paced FG (0.18 jitter)
         const holdFrac = (M - 1) / M;
-        const pacingJitterFrac = (cfg.fgTech === 'dlss' && cfg.gpuGen === 'rtx50') ? 0.12 : 0.22;
+        const burstSpan = holdFrac * fgRealFt;
+        const pacingJitterFrac = (cfg.fgTech === 'dlss' && cfg.gpuGen === 'rtx50') ? 0.04 : 0.18;
         const driverCaptureLow = cfg.fgTech === 'driver' ? (0.5 * fgRealFt + 2.0) : 0;
         const driverCaptureHigh = cfg.fgTech === 'driver' ? (1.0 * fgRealFt + 4.0) : 0;
 
-        const interpLow = holdFrac * fgRealFt + aiLow + driverCaptureLow;
+        const interpLow = burstSpan + aiLow + driverCaptureLow;
         const interpHigh = (holdFrac + pacingJitterFrac) * fgRealFt + aiHigh + driverCaptureHigh;
         const interpMid = (interpLow + interpHigh) / 2;
 
+        // Headline fgPcl models the held real frame (fN) at the end of the burst;
+        // PresentMon average PCL across all M burst frames sits half a burst span lower.
         const fgPclLow = fgCadence + fgRenderLow + interpLow;
         const fgPclHigh = fgCadence + fgRenderHigh + interpHigh;
         const fgPclMid = (fgPclLow + fgPclHigh) / 2;
+        const fgBurstAvgPclMid = fgPclMid - 0.5 * burstSpan;
 
         const fgDisp = calcDisplay(
           fgDispFps,
@@ -1624,8 +1949,9 @@
           ? (fgE2EMid - (periphMid + natReflexRefPclMid + natDisp.mid))
           : deltaMid;
 
-        // Native Reflex ON PCL midpoint = (0.5 + 1.24) * (1000 / FPS) = 1740 / FPS
-        const feelNativeFps = Math.max(10, Math.round(1740 / fgPclMid));
+        // Native Reflex ON PCL midpoint = (0.5 + 1.35) * (1000 / FPS) + 3.5 = 1850 / FPS + 3.5
+        const osFloorMid = (OS_FLOOR_LOW + OS_FLOOR_HIGH) / 2;
+        const feelNativeFps = Math.max(10, Math.round(1850 / Math.max(2, fgPclMid - osFloorMid)));
         const visualGainFps = Math.round(fgDispFps - nativeFps);
         const visualGainRatio = fgDispFps / nativeFps;
 
@@ -1648,6 +1974,7 @@
             fps: nativeFps,
             ft: nativeFt,
             capped: nativeCappedBySync,
+            queueReliefMid: natQueueReliefMid,
             cadence: natCadence,
             renderMid: (natRenderLow + natRenderHigh) / 2,
             pclLow: natPclLow,
@@ -1661,11 +1988,15 @@
           fg: {
             dispFps: fgDispFps,
             realFps: fgRealFps,
+            rawRealFps,
             realFt: fgRealFt,
             capped: fgCapped,
             capTarget: fgCapTarget,
+            queueReliefMid: fgQueueReliefMid,
             cadence: fgCadence,
             renderMid: (fgRenderLow + fgRenderHigh) / 2,
+            burstSpan,
+            burstAvgPclMid: fgBurstAvgPclMid,
             interpLow,
             interpHigh,
             interpMid,
@@ -1743,9 +2074,20 @@
         el.heroFgTitle.textContent = `${m.M}x ${m.techMeta.label}`;
         el.heroFgFpsPill.textContent = `${Math.round(m.fg.dispFps)} FPS`;
         el.heroFgE2E.innerHTML = `${fmt1(m.fg.e2eLow)}–${fmt1(m.fg.e2eHigh)}<span class="unit">ms</span>`;
-        el.heroFgMid.textContent = `Midpoint: ${fmt1(m.fg.e2eMid)} ms click-to-photon`;
+        el.heroFgMid.textContent = `Midpoint: ${fmt1(m.fg.e2eMid)} ms click-to-photon (held real frame f${m.M - 1})`;
+        el.heroFgPclLabel.textContent = `PC Latency (PCL · f${m.M - 1})`;
         el.heroFgPcl.textContent = `${fmt1(m.fg.pclLow)}–${fmt1(m.fg.pclHigh)} ms`;
         el.heroFgRealFps.textContent = `${m.fg.realFps.toFixed(1)} FPS`;
+        el.heroFgBurstAvg.textContent = `~${fmt1(m.fg.burstAvgPclMid)} ms`;
+        el.heroFgBurstSpanLabel.textContent = `Burst Span (f0–f${m.M - 1})`;
+        el.heroFgBurstSpan.textContent = `${fmt1(m.fg.burstSpan)} ms`;
+
+        const showClampBadge = m.fg.capped && (state.fgTech !== 'driver' || state.syncMode === 'vsync');
+        el.heroFgClampBadge.classList.toggle('hidden', !showClampBadge);
+        if (showClampBadge) {
+          el.heroFgClampBadge.textContent = state.syncMode === 'vrr' ? 'VRR CLAMPED' : 'V-SYNC CLAMPED';
+          el.heroFgClampBadge.title = `Output cap (${m.fg.capTarget} FPS) clamped real base FPS from ${m.fg.rawRealFps.toFixed(1)} down to ${m.fg.realFps.toFixed(1)} FPS`;
+        }
 
         const dLow = Math.min(m.delta.low, m.delta.high);
         const dHigh = Math.max(m.delta.low, m.delta.high);
@@ -1935,10 +2277,13 @@
         // 1. VRR / V-Sync Ceiling Warning & VRR Disengagement
         if (m.fg.capped && (state.fgTech !== 'driver' || state.syncMode === 'vsync')) {
           const capLabel = state.syncMode === 'vrr' ? `Reflex VRR cap (${m.fg.capTarget} FPS)` : `V-Sync ceiling (${m.fg.capTarget} Hz)`;
+          const reliefNote = m.fg.queueReliefMid > 0.3
+            ? ` Unloading GPU saturation recovers <strong>~${fmt1(m.fg.queueReliefMid)} ms</strong> of GPU queue latency, partially offsetting the wider <strong>${fmt1(m.fg.burstSpan)} ms</strong> burst span—though input cadence still slows to ${m.fg.realFps.toFixed(1)} Hz.`
+            : ` This inflates both input cadence and the ${(m.holdFrac * 100).toFixed(1)}% interpolation hold (${fmt1(m.fg.burstSpan)} ms burst span).`;
           items.push({
             type: 'danger',
             badge: 'CAP HIT',
-            html: `<strong>${m.M}x ${m.techMeta.label} hit your ${capLabel}:</strong> To stay under ${m.fg.capTarget} FPS displayed, your GPU is forced to throttle real base rendering down to <strong>${m.fg.realFps.toFixed(1)} FPS</strong> (${m.fg.capTarget} ÷ ${m.M}), inflating both input cadence and the ${(m.holdFrac * 100).toFixed(1)}% interpolation hold. Drop the multiplier or use a higher refresh rate.`
+            html: `<strong>${m.M}x ${m.techMeta.label} hit your ${capLabel}:</strong> To stay under ${m.fg.capTarget} FPS displayed, real base rendering is clamped from ${m.fg.rawRealFps.toFixed(1)} down to <strong>${m.fg.realFps.toFixed(1)} FPS</strong> (${m.fg.capTarget} ÷ ${m.M}).${reliefNote} Drop the multiplier or use a higher refresh rate for snappier base input.`
           });
         }
 
@@ -2030,7 +2375,7 @@
           items.push({
             type: 'info',
             badge: 'REFLEX + BOOST',
-            html: `<strong>GPU-bound (~0 ms Boost delta):</strong> Your GPU clocks are already maxed at 95–99% load, so "+ Boost" adds no extra latency savings over standard Reflex ON—though it remains a safe floor-raiser for CPU-limited dips. Fixed ${m.M}x AI pass at <strong>${state.resolution.toUpperCase()}</strong> (~${m.effectiveFgCostMs.toFixed(2)} ms) reduces base FPS by <strong>${m.overheadPct.toFixed(1)}%</strong>.`
+            html: `<strong>GPU-bound (~0 ms Boost delta):</strong> Your GPU clocks are already maxed at 95–99% load, so "+ Boost" adds no extra latency savings over standard Reflex ON—though it remains a safe floor-raiser for CPU-limited dips. Hybrid ${m.M}x AI + bandwidth overhead at <strong>${state.resolution.toUpperCase()}</strong> (~${m.effectiveFgCostMs.toFixed(2)} ms) reduces base FPS by <strong>${m.overheadPct.toFixed(1)}%</strong>.`
           });
         } else if (state.reflexMode === 'boost' && state.bottleneck === 'cpu') {
           items.push({
@@ -2118,9 +2463,9 @@
         const gpuLabel = state.fgTech === 'dlss'
           ? (state.gpuGen === 'rtx50' ? 'RTX 50-Series' : 'RTX 40-Series')
           : 'Software Pacing';
-        const inputLine = state.inputMethod === 'controller'
-          ? `Input: Controller (${state.mouseHz} Hz Polling)`
-          : `Input: Mouse & Keyboard (${state.mouseHz} Hz Mouse | ${m.kbHz} Hz ${m.switchTech} Keyboard)`;
+        const clampSummary = (m.fg.capped && (state.fgTech !== 'driver' || state.syncMode === 'vsync'))
+          ? ` [CLAMPED at ${m.fg.capTarget} FPS cap]`
+          : '';
         const summary = [
           `Frame Generation End-to-End Latency Summary`,
           `-------------------------------------------`,
@@ -2129,7 +2474,7 @@
           inputLine,
           ``,
           `Native (${Math.round(m.native.fps)} FPS): ${fmt1(m.native.e2eLow)}–${fmt1(m.native.e2eHigh)} ms E2E (Mid: ${fmt1(m.native.e2eMid)} ms | PCL: ${fmt1(m.native.pclLow)}–${fmt1(m.native.pclHigh)} ms)`,
-          `${m.M}x ${m.techMeta.label} (${Math.round(m.fg.dispFps)} FPS disp / ${m.fg.realFps.toFixed(1)} FPS real): ${fmt1(m.fg.e2eLow)}–${fmt1(m.fg.e2eHigh)} ms E2E (Mid: ${fmt1(m.fg.e2eMid)} ms | PCL: ${fmt1(m.fg.pclLow)}–${fmt1(m.fg.pclHigh)} ms)`,
+          `${m.M}x ${m.techMeta.label} (${Math.round(m.fg.dispFps)} FPS disp / ${m.fg.realFps.toFixed(1)} FPS real${clampSummary}): ${fmt1(m.fg.e2eLow)}–${fmt1(m.fg.e2eHigh)} ms E2E (Mid: ${fmt1(m.fg.e2eMid)} ms | PCL f${m.M - 1}: ${fmt1(m.fg.pclLow)}–${fmt1(m.fg.pclHigh)} ms | PresentMon Avg PCL: ~${fmt1(m.fg.burstAvgPclMid)} ms)`,
           `Net Penalty: ${fmtSigned1(m.delta.mid)} ms (${m.delta.pct >= 0 ? '+' : ''}${Math.round(m.delta.pct)}%) — Mechanically feels like ~${m.delta.feelNativeFps} FPS Native`
         ].join('\n');
 
