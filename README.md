@@ -1440,23 +1440,6 @@
         6: [1.00, 1.60]
       };
 
-      // Frame Generation technology metadata
-      const FG_TECH_META = {
-        dlss:   { label: 'DLSS FG',   pill: 'In-Engine + Reflex', forcesReflex: true },
-        fsr3:   { label: 'FSR 3 FG',  pill: 'In-Engine (2x max)', forcesReflex: false },
-        driver: { label: 'Driver FG', pill: 'Post-Process',       forcesReflex: false }
-      };
-
-      // AI optical-flow synthesis & flip metering serial overhead [low, high] in ms at 1440p
-      // Scoped strictly to serial presentation/metering cost so it does not double-count FG_GPU_COST_MS
-      const AI_SYNTH_COST = {
-        2: [0.7, 1.1],
-        3: [0.85, 1.3],
-        4: [1.0, 1.5],
-        5: [1.15, 1.7],
-        6: [1.3, 1.9]
-      };
-
       // Panel GtG pixel response & scaler processing floor (ms)
       const PANEL_GTG = {
         oled: { gtg: 0.25, procLow: 0.5, procHigh: 1.0, label: 'OLED' },
@@ -2466,6 +2449,9 @@
         const clampSummary = (m.fg.capped && (state.fgTech !== 'driver' || state.syncMode === 'vsync'))
           ? ` [CLAMPED at ${m.fg.capTarget} FPS cap]`
           : '';
+        const inputLine = state.inputMethod === 'controller'
+          ? `Input: Controller / Gamepad (${state.mouseHz} Hz Polling)`
+          : `Input: Mouse & Keyboard (${state.mouseHz} Hz Mouse | ${m.kbHz} Hz ${m.switchTech} Keyboard)`;
         const summary = [
           `Frame Generation End-to-End Latency Summary`,
           `-------------------------------------------`,
